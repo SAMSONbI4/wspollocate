@@ -29,6 +29,8 @@ npm test
 - Profil własny, autora i osoby zainteresowanej; Facebook jako demo.
 - Przelewające się gradienty, płynne przejścia SPA bez przeładowania, ruchomy wskaźnik menu i animowane ikony; pauza tła i respektowanie `prefers-reduced-motion`.
 
+- Czat między użytkownikami (tylko frontend): lista rozmów i okno rozmowy, wybór rozmowy i wysyłanie wiadomości. Na komputerze lista i rozmowa są obok siebie, na telefonie to dwa osobne ekrany. Do czatu prowadzi piąta pozycja menu „Czat” oraz przycisk „Rozpocznij czat” na karcie autora ogłoszenia.
+
 To interaktywny prototyp z danymi demonstracyjnymi. Nie ma logowania, backendu, publikacji ani trwałego zapisu ogłoszeń. Formularz zachowuje dane podczas przechodzenia między ekranami w tej karcie; odświeżenie je usuwa. Zdjęcia formularza pozostają lokalnymi obiektami przeglądarki. Tylko preferencja animacji zapisuje się w localStorage.
 
 ## Gdzie zmieniać
@@ -44,6 +46,9 @@ To interaktywny prototyp z danymi demonstracyjnymi. Nie ma logowania, backendu, 
 - `assets/figma/` — gotowe ikony, ilustracje SVG i portret PNG używane przez stronę; bez źródłowych plików projektu Figma.
 - `assets/fonts/` — lokalny Inter i licencja OFL.
 - `tests/` — 12 testów filtrów, walidacji, bezpieczeństwa tekstu, plików graficznych i poprawności szybkich przejść między ekranami.
+
+- `src/data/chat.js` — rozmowy demonstracyjne i funkcje `listConversations`, `getConversation`, `sendMessage`.
+- `src/pages/chat.js` — ekran czatu: lista rozmów, okno rozmowy, wysyłanie wiadomości.
 
 Następny etap: wspólny przegląd wyglądu i podział pozostałej implementacji między członków zespołu. Backend, sposób przechowywania danych i przydział osób nie są jeszcze ustalone.
 

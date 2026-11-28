@@ -3,6 +3,7 @@ import { listingsPage, bindListings } from './pages/listings.js';
 import { detailsPage, bindDetails } from './pages/details.js';
 import { addListingPage, bindAddListing, previewPage, bindPreview } from './pages/add-listing.js';
 import { profilePage } from './pages/profile.js';
+import { chatPage, bindChat } from './pages/chat.js';
 import { mountShell, updateNavigation } from './components/shell.js';
 import { button } from './components/ui.js';
 import { site } from './data/site.js';
@@ -20,6 +21,7 @@ const routes = {
   '/profil': { title: 'Mój profil', render: () => profilePage('self') },
   '/profil/autor': { title: 'Profil autora', render: (params) => profilePage('author', params.get('ogloszenie')) },
   '/profil/kandydat': { title: 'Profil osoby zainteresowanej', render: () => profilePage('applicant') },
+  '/czat': { title: 'Czat', render: () => chatPage(), bind: bindChat },
 };
 function renderPage(hash, moveFocus = false) {
   cleanup();
@@ -31,6 +33,8 @@ function renderPage(hash, moveFocus = false) {
     const id = match[1] === 'przyklad' ? 'krowodrza' : match[1];
     route = { title: 'Szczegóły ogłoszenia', render: () => detailsPage(id), bind: (root) => bindDetails(root, id) };
   }
+  const chatMatch = /^\/czat\/([^/]+)$/.exec(path);
+  if (chatMatch) route = { title: 'Czat', render: () => chatPage(chatMatch[1]), bind: bindChat };
   main.innerHTML = route ? route.render(params) : `<div class="empty-state glass"><h1>Nie znaleziono strony</h1><p>Ten adres nie prowadzi do żadnej strony.</p>${button('Wróć na start', { href: '#/' })}</div>`;
   cleanup = route?.bind?.(main) ?? (() => {});
   document.title = `${route?.title ?? 'Nie znaleziono strony'} · ${site.name}`;

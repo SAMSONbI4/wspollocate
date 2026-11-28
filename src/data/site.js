@@ -7,5 +7,6 @@ export const site = {
     { path: '/ogloszenia', label: 'Ogłoszenia', icon: 'listings' },
     { path: '/dodaj', label: 'Dodaj', icon: 'add' },
     { path: '/profil', label: 'Profil', icon: 'profile' },
+    { path: '/czat', label: 'Czat', icon: 'chat' },
   ],
 };
