@@ -6,8 +6,8 @@ export function authorCard(item, person) {
   return `<aside class="author-card glass" aria-label="Koszty i kontakt z autorem">
     <h2 class="price">${money(totalCost(item))} zł / ${e(item.priceUnit)}</h2>
     <p>Czynsz: ${money(item.rent)} zł + opłaty: ${money(item.fees)} zł<br>Kaucja jednorazowa: ${money(item.deposit)} zł</p>
-    <hr><div class="author-summary">${avatar(person)}<div><p class="caption">Autor ogłoszenia</p><h3>${e(person.name)}</h3><p class="small">${e(person.occupation[0].toUpperCase() + person.occupation.slice(1))} · ${e(person.city)}</p></div></div>
-    ${button('Otwórz profil autora', { href: `#/profil/autor?ogloszenie=${e(item.id)}`, className: 'button--wide' })}
+    <hr><div class="author-summary">${avatar(person)}<div><p class="caption">Autor ogłoszenia</p><h3><a class="author-link" href="#/profil/autor?ogloszenie=${e(item.id)}">${e(person.name)}</a></h3><p class="small">${e(person.occupation[0].toUpperCase() + person.occupation.slice(1))} · ${e(person.city)}</p></div></div>
+    ${button('Rozpocznij czat', { href: `#/czat/${e(item.authorId)}`, className: 'button--wide' })}
     <div class="contact-controls">${contactControl('email', 'Pokaż e-mail', person.email)}${contactControl('phone', 'Pokaż numer telefonu', person.phone)}<p class="caption muted">Dane demonstracyjne</p></div>
   </aside>`;
 }
