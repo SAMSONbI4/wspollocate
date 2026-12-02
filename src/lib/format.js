@@ -13,3 +13,11 @@ export function chatStamp(iso) {
         time: new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(date),
     };
 }
+export const dayKey = (iso) => iso.slice(0, 10);
+export const messageTime = (iso) => new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+export function dayLabel(iso) {
+    const date = new Date(iso);
+    const options = { day: 'numeric', month: 'long' };
+    if (date.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
+    return new Intl.DateTimeFormat('pl-PL', options).format(date);
+}

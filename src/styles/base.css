@@ -175,9 +175,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .message-list:focus-visible { outline-offset: -3px; border-radius: 16px; }
 .message { display: flex; align-items: flex-start; gap: 10px; padding: 11px 8px; }
 .message--mine { justify-content: flex-end; }
-.message__bubble { padding: 10px 16px; border-radius: 16px; background: var(--field); color: #000; }
-.message--theirs .message__bubble { flex: 1; min-width: 0; align-self: stretch; min-height: 64px; display: grid; align-items: center; }
-.message--mine .message__bubble { max-width: 80%; background: var(--ink); color: var(--white); }
+.message__content { display: flex; flex-direction: column; gap: 4px; max-width: 80%; min-width: 0; }
+.message--mine .message__content { align-items: flex-end; }
+.message--theirs .message__content { align-items: flex-start; }
+.message__bubble { max-width: 100%; padding: 10px 16px; border-radius: 16px; background: var(--field); color: #000; overflow-wrap: anywhere; }
+.message--theirs .message__bubble { min-height: 64px; display: grid; align-items: center; }
+.message--mine .message__bubble { background: var(--ink); color: var(--white); }
+.message__meta { padding-inline: 6px; font-size: 12px; color: var(--muted); }
+.message__status.is-read { font-weight: 700; }
+.message-day { align-self: center; padding: 8px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
 .chat-compose { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 4px 6px 4px 16px; background: var(--field); border: 1px solid var(--border); border-radius: 16px; }
 .chat-compose:focus-within { outline: 3px solid var(--focus); outline-offset: -3px; }
 .chat-compose input { flex: 1; min-height: 40px; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 14px; }
@@ -286,9 +292,9 @@ html[data-motion=paused] .ambient > span { animation-play-state: paused; }
   .chat-messages { height: clamp(300px, calc(100svh - 520px), 463px); padding: 12px 16px; }
   .message { gap: 6px; padding: 11px 4px; }
   .avatar--message { width: 38.4px; height: 38.4px; flex-basis: 38.4px; font-size: 18px; }
+  .message__content { max-width: 85%; }
   .message__bubble { padding: 10px 8px; }
   .message--theirs .message__bubble { min-height: 0; }
-  .message--mine .message__bubble { max-width: 85%; }
   body[data-page=czat]:has(.chat-layout[data-view=chat]) .chat-back--profile { display: none; }
   body[data-page=czat]:has(.chat-layout[data-view=chat]) .chat-back--list { display: flex; }
 }
@@ -308,3 +314,7 @@ html[data-motion=paused] .ambient > span { animation-play-state: paused; }
   .ambient > span { animation: none; will-change: auto; }
 }
 @supports not (backdrop-filter: blur(24px)) { .glass { background: rgb(255 255 255 / 80%); } }
+
+.message--joined-next { padding-bottom: 2px; }
+.message--joined-prev { padding-top: 2px; }
+.avatar--ghost { visibility: hidden; }

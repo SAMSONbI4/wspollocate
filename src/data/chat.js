@@ -6,14 +6,33 @@ export const ME = 'me';
 const conversations = [
     {
         id: 'anna', personId: 'anna',
-        messages: [{ id: 'anna-1', from: 'anna', text: 'Czy pokój jest jeszcze wolny?', sentAt: '2026-11-27T14:28:00' }],
+        messages: [
+            { id: 'anna-1', from: 'me', text: 'Czy pokój jest jeszcze wolny?', sentAt: '2026-11-27T14:28:00', read: true },
+            { id: 'anna-2', from: 'anna', text: 'Cześć', sentAt: '2026-11-27T14:35:00' },
+            { id: 'anna-3', from: 'anna', text: 'Tak, jest wolny od 12 grudnia.', sentAt: '2026-11-27T14:35:01' },
+            { id: 'anna-4', from: 'me', text: 'Super, mogę przyjść obejrzeć w czwartek?', sentAt: '2026-12-02T09:10:00', read: true },
+            { id: 'anna-5', from: 'anna', text: 'Jasne, o której?', sentAt: '2026-12-02T09:12:00' },
+            { id: 'anna-6', from: 'me', text: '16:45', sentAt: '2026-12-02T09:12:32', read: false },
+            { id: 'anna-7', from: 'me', text: 'Albo 17:00', sentAt: '2026-12-02T09:12:33', read: false },
+        ],
     },
     {
         id: 'michal', personId: 'michal',
-        messages: [{ id: 'michal-1', from: 'michal', text: 'Cześć! Szukam pokoju od grudnia.', sentAt: '2026-11-26T18:05:00' }],
+        messages: [
+            { id: 'michal-1', from: 'michal', text: 'Cześć! Szukam pokoju od grudnia.', sentAt: '2026-11-26T18:05:00' },
+            { id: 'michal-2', from: 'me', text: 'Cześć, pokój jest dostępny.', sentAt: '2026-11-26T18:20:00', read: true },
+        ],
     },
 ];
 let nextId = 1;
+
+const drafts = new Map();
+
+export const getDraft = (id) => drafts.get(id) ?? '';
+export function setDraft(id, text) {
+    if (text) drafts.set(id, text);
+    else drafts.delete(id);
+}
 
 const lastMessage = (conversation) => conversation.messages.at(-1);
 const withPerson = (conversation) => ({ ...conversation, person: profiles[conversation.personId], messages: [...conversation.messages] });
@@ -33,7 +52,12 @@ export function sendMessage(id, text, now = new Date()) {
     if (!conversation || !clean || clean.length > MAX_MESSAGE_LENGTH) return null;
     const pad = (n) => String(n).padStart(2, '0');
     const sentAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-    const message = { id: `${id}-me-${nextId++}`, from: ME, text: clean, sentAt };
+    const message = { id: `${id}-me-${nextId++}`, from: ME, text: clean, sentAt, read: false };
     conversation.messages.push(message);
+    drafts.delete(id);
     return message;
+}
+export function markMineAsRead(id) {
+    const conversation = conversations.find((item) => item.id === id);
+    conversation?.messages.forEach((message) => { if (message.from === ME) message.read = true; });
 }

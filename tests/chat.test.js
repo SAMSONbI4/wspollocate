@@ -19,9 +19,9 @@ test('sending trims text, rejects empty or too long messages and updates the ord
   assert.equal(sendMessage('anna', '   '), null);
   assert.equal(sendMessage('anna', 'x'.repeat(MAX_MESSAGE_LENGTH + 1)), null);
   assert.equal(sendMessage('nie-ma', 'cześć'), null);
-  const message = sendMessage('michal', '  Cześć, pokój jest wolny.  ', new Date(2026, 10, 28, 9, 5, 0));
+  const message = sendMessage('michal', '  Cześć, pokój jest wolny.  ', new Date(2026, 11, 3, 9, 5, 0));
   assert.equal(message.text, 'Cześć, pokój jest wolny.');
-  assert.equal(message.sentAt, '2026-11-28T09:05:00');
+  assert.equal(message.sentAt, '2026-12-03T09:05:00');
   assert.equal(getConversation('michal').messages.at(-1).id, message.id);
   assert.equal(listConversations()[0].id, 'michal');
 });
