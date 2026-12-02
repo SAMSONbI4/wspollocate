@@ -10,6 +10,8 @@
 !/assets/
 !/scripts/
 !/tests/
+!/server/
+!/package-lock.json
 
 # Local design sources, reference material and generated context.
 *.fig

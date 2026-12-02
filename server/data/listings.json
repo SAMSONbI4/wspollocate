@@ -1,0 +1,84 @@
+[
+  {
+    "id": "krowodrza",
+    "title": "Pokój blisko uczelni",
+    "cardTitle": "Pokój blisko uczelni",
+    "district": "Krowodrza",
+    "city": "Kraków",
+    "area": 14,
+    "rent": 1250,
+    "fees": 200,
+    "deposit": 1250,
+    "priceUnit": "miesiąc",
+    "availableFrom": "2026-12-01",
+    "authorId": "anna",
+    "description": "Jasny pokój w mieszkaniu dzielonym z dwiema osobami. Wspólna kuchnia, łazienka i miejsce do nauki. Biurko przy oknie, dużo zieleni i wygodny dojazd do uczelni.",
+    "expectations": "Osoby, która ceni porządek, spokojne wieczory i otwartą komunikację.",
+    "photos": [
+      {
+        "src": "./assets/photos/krowodrza-room.jpg",
+        "alt": "Jasny pokój z zieloną pościelą i biurkiem przy oknie"
+      },
+      {
+        "src": "./assets/photos/krowodrza-kitchen.jpg",
+        "alt": "Wspólna kuchnia z szałwiowymi szafkami i drewnianym stołem"
+      },
+      {
+        "src": "./assets/photos/krowodrza-study.jpg",
+        "alt": "Kącik do nauki z biurkiem i regałem na książki"
+      }
+    ]
+  },
+  {
+    "id": "podgorze",
+    "title": "Mieszkanie do wspólnego wynajmu",
+    "cardTitle": "Szukam osoby do wynajmu",
+    "district": "Podgórze",
+    "city": "Kraków",
+    "area": 48,
+    "rent": 1500,
+    "fees": 200,
+    "deposit": 1500,
+    "priceUnit": "osobę",
+    "availableFrom": "2026-12-01",
+    "authorId": "anna",
+    "description": "Dwupokojowe mieszkanie do wynajęcia wspólnie. Osobne pokoje, wyposażona kuchnia i dobry dojazd do uczelni. Drewniana podłoga, balkon i miejsce na wspólne śniadanie.",
+    "expectations": "Osoby, która ceni porządek, spokojne wieczory i otwartą komunikację.",
+    "photos": [
+      {
+        "src": "./assets/photos/podgorze-room.jpg",
+        "alt": "Salon z koniakową sofą, parkietem i wyjściem na balkon"
+      },
+      {
+        "src": "./assets/photos/podgorze-kitchen.jpg",
+        "alt": "Jasna kuchnia z drewnianymi szafkami i stolikiem śniadaniowym"
+      },
+      {
+        "src": "./assets/photos/podgorze-bedroom.jpg",
+        "alt": "Osobna sypialnia z pościelą w kolorze terakoty"
+      }
+    ]
+  },
+  {
+    "title": "Pokój na Bronowicach",
+    "cardTitle": "Pokój na Bronowicach",
+    "district": "Bronowice",
+    "city": "Kraków",
+    "area": 12,
+    "rent": 1100,
+    "fees": 150,
+    "deposit": 1100,
+    "priceUnit": "miesiąc",
+    "availableFrom": "2027-01-15",
+    "authorId": "anna",
+    "description": "Test z backendu",
+    "expectations": "Spokojnej osoby",
+    "photos": [
+      {
+        "src": "./assets/photos/krowodrza-room.jpg",
+        "alt": "Pokój"
+      }
+    ],
+    "id": "e742c1f0-5b57-4983-b195-cd6417eb4411"
+  }
+]

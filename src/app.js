@@ -7,9 +7,10 @@ import { mountShell, updateNavigation } from './components/shell.js';
 import { button } from './components/ui.js';
 import { site } from './data/site.js';
 import { createPageTransition } from './lib/page-transition.js';
+import { loadListingsFromApi } from './data/listings.js';
 
 const main = document.querySelector('#main');
-let cleanup = () => {};
+let cleanup = () => { };
 const transition = createPageTransition(main);
 mountShell();
 const routes = {
@@ -32,7 +33,7 @@ function renderPage(hash, moveFocus = false) {
     route = { title: 'Szczegóły ogłoszenia', render: () => detailsPage(id), bind: (root) => bindDetails(root, id) };
   }
   main.innerHTML = route ? route.render(params) : `<div class="empty-state glass"><h1>Nie znaleziono strony</h1><p>Ten adres nie prowadzi do żadnej strony.</p>${button('Wróć na start', { href: '#/' })}</div>`;
-  cleanup = route?.bind?.(main) ?? (() => {});
+  cleanup = route?.bind?.(main) ?? (() => { });
   document.title = `${route?.title ?? 'Nie znaleziono strony'} · ${site.name}`;
   document.body.dataset.page = path === '/' ? 'home' : path.split('/')[1];
   document.querySelector('#route-status').textContent = route?.title ?? 'Nie znaleziono strony';
@@ -46,4 +47,10 @@ function navigate(initial = false) {
 window.addEventListener('hashchange', () => navigate());
 // Keep the skip link out of hash routing.
 document.querySelector('.skip-link').addEventListener('click', (event) => { event.preventDefault(); main.focus(); main.scrollIntoView(); });
+
+try {
+  await loadListingsFromApi();
+} catch (error) {
+  console.warn('Nie udało się pobrać ogłoszeń z serwera, używam danych demonstracyjnych.', error)
+}
 navigate(true);

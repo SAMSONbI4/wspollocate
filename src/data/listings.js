@@ -37,3 +37,10 @@ export function filterListings(items, { district = '', maxPrice = '', availableB
     && (!maxPrice || totalCost(item) <= Number(maxPrice))
     && (!availableBy || item.availableFrom <= availableBy));
 }
+
+export async function loadListingsFromApi() {
+  const response = await fetch('/api/listings');
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  listings.splice(0, listings.length, ...data);
+}
