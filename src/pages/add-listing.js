@@ -1,6 +1,6 @@
 import { backLink, button, field } from '../components/ui.js';
 import { gallery, bindGallery } from '../components/gallery.js';
-import { districts } from '../data/listings.js';
+import { districts, loadListingsFromApi } from '../data/listings.js';
 import { escapeHTML as e, money, dateShort } from '../lib/format.js';
 import { validateListing, validatePhoto } from '../lib/validation.js';
 
@@ -84,6 +84,43 @@ export function bindAddListing(root) {
 export function previewPage() {
   if (Object.keys(validateListing(draft.values)).length) return `<div class="empty-state glass"><h1>Najpierw uzupełnij ogłoszenie</h1><p>Wypełnij formularz, aby zobaczyć podgląd.</p>${button('Przejdź do formularza', { href: '#/dodaj' })}</div>`;
   const v = draft.values;
-  return `${backLink('#/dodaj', 'Wróć do edycji')}<div class="page-heading"><h1>Podgląd ogłoszenia</h1><p>To podgląd lokalny. Ogłoszenie nie zostało opublikowane.</p><h2>${e(v.location)} · ${e(v.district)}</h2><p>${e(v.area)} m² · od ${dateShort(v.availableFrom)}</p></div><div class="detail-layout">${draft.photos.length ? gallery(draft.photos) : '<div class="photo-empty glass"><img src="./assets/figma/upload.svg" alt="" width="24" height="24"><p>Nie dodano zdjęć</p><a href="#/dodaj">Dodaj zdjęcia w formularzu</a></div>'}<aside class="author-card glass"><h2>${money(Number(v.rent) + Number(v.fees))} zł / miesiąc</h2><p>Czynsz: ${money(v.rent)} zł<br>Opłaty: ${money(v.fees)} zł</p><hr><h3>Kontakt</h3><p class="wrap-text">${e(v.contact)}</p>${button('Wróć do edycji', { href: '#/dodaj' })}</aside></div><div class="listing-description"><section><h2>O mieszkaniu</h2><p class="preserve-lines">${e(v.description)}</p></section>${v.expectations ? `<section><h2>Kogo szukamy?</h2><p class="preserve-lines">${e(v.expectations)}</p></section>` : ''}</div>`;
+  return `${backLink('#/dodaj', 'Wróć do edycji')}
+  <div class="page-heading"><h1>Podgląd ogłoszenia</h1>
+  <p>To podgląd lokalny. Ogłoszenie nie zostało opublikowane.</p>
+  <h2>${e(v.location)} · ${e(v.district)}</h2>
+  <p>${e(v.area)} m² · od ${dateShort(v.availableFrom)}</p>
+  </div>
+
+  <div class="detail-layout">${draft.photos.length ? gallery(draft.photos) : '<div class="photo-empty glass"><img src="./assets/figma/upload.svg" alt="" width="24" height="24"><p>Nie dodano zdjęć</p><a href="#/dodaj">Dodaj zdjęcia w formularzu</a></div>'}
+  <aside class="author-card glass"><h2>${money(Number(v.rent) + Number(v.fees))} zł / miesiąc</h2><p>Czynsz: ${money(v.rent)} zł<br>Opłaty: ${money(v.fees)} zł</p><hr><h3>Kontakt</h3><p class="wrap-text">${e(v.contact)}</p>${button('Wróć do edycji', { href: '#/dodaj', variant: 'secondary' })}
+  <button type="button" class="button button--primary" id="publish">Opublikuj ogłoszenie</button></aside> <p id="publish-error" class="field-error" role="alert" hidden></p></div>
+  <div class="listing-description"><section><h2>O mieszkaniu</h2><p class="preserve-lines">${e(v.description)}</p></section>${v.expectations ? `<section><h2>Kogo szukamy?</h2>
+  <p class="preserve-lines">${e(v.expectations)}</p></section>` : ''}</div>`;
 }
-export function bindPreview(root) { return draft.photos.length ? bindGallery(root, draft.photos) : () => {}; }
+export function bindPreview(root) {
+  const button = root.querySelector('#publish');
+  const error = root.querySelector('#publish-error');
+  button?.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Publikowanie…';
+    error.hidden = true;
+    try {
+      const body = { ...draft.values, rent: Number(draft.values.rent), fees: Number(draft.values.fees), area: Number(draft.values.area) };
+      const response = await fetch('/api/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!response.ok) throw new Error('HTTP ${response.status}');
+      const created = await response.json();
+      await loadListingsFromApi();
+      location.hash = `#/ogloszenia/${created.id}`;
+    }
+
+
+    catch {
+      error.textContent = 'Nie udało się opublikować. Spróbuj ponownie.';
+      error.hidden = false;
+      button.disabled = false;
+      button.textContent = 'Opublikuj ogłoszenie';
+    }
+  });
+
+  return draft.photos.length ? bindGallery(root, draft.photos) : () => { };
+}
