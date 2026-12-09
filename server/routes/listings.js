@@ -1,42 +1,22 @@
-import {Router} from 'express';
-import {randomUUID} from 'node:crypto';
-import { loadListings, saveListings } from '../store.js';
+import { Router } from 'express';
+import { getListings, getListing, createListing } from '../store.js';
 
-export const listingsRouter  = Router();
+export const listingsRouter = Router();
 
-listingsRouter.post('/', async (req, res) => {
-  const listings = await loadListings();
-  const title = `Pokój · ${req.body.district}`;
-  const defaults = { city: 'Kraków', priceUnit: 'miesiąc', photos: [], authorId: 'anna', title, cardTitle: title };
-  const newListing = { ...defaults ,...req.body,  id: randomUUID() };
-  listings.push(newListing);
-  await saveListings(listings);
-  res.status(201).json(newListing);
-}); 
+// GET /api/listings?district=&maxPrice=&availableBy=
+listingsRouter.get('/', (req, res) => {
+  res.json(getListings(req.query));
+});
 
-listingsRouter.get('/', async (req, res) => {
-  let listings = await loadListings();
-  const { district, maxPrice, availableBy } = req.query;
+// GET /api/listings/:id
+listingsRouter.get('/:id', (req, res) => {
+  const listing = getListing(req.params.id);
+  if (listing) res.json(listing);
+  else res.status(404).json({ error: 'Nie znaleziono ogłoszenia.' });
+});
 
-  if (district) {
-    listings = listings.filter(item => item.district === district);
-  }
-  if (maxPrice) {
-    listings = listings.filter(item => (item.rent + item.fees) <= Number(maxPrice));
-  }
-  if (availableBy) {
-    listings = listings.filter(item => item.availableFrom <= availableBy);
-  }
-  res.json(listings);
-});   
-
-listingsRouter.get('/:id', async (req, res) => {
-  const listings = await loadListings();
-  const listing = listings.find(item => item.id === req.params.id);
-  if (listing) {
-    res.json(listing);
-  }
-  else {
-    res.status(404).json({ error: "Nie znaleziono ogłoszenia." });
-  }
-});  
+// POST /api/listings
+listingsRouter.post('/', (req, res) => {
+  const listing = createListing(req.body);
+  res.status(201).json(listing);
+});

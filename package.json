@@ -6,9 +6,11 @@
   "description": "Student project: Pearl & Ink responsive roommate finder prototype",
   "scripts": {
     "start": "node server/server.js",
-    "dev": "node --watch server/server.js"
+    "dev": "node --watch server/server.js",
+    "test": "node --test"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "ws": "^8.23.1"
   }
 }

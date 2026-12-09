@@ -40,3 +40,4 @@ coverage/
 Thumbs.db
 .idea/
 .vscode/
+server/data/*.db*
