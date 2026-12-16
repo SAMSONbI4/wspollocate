@@ -26,6 +26,22 @@ db.exec(`
     photos        TEXT NOT NULL DEFAULT '[]',   -- JSON array as text
     createdAt     TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  -- One conversation = "me" + one other person (id = personId for now, no login yet)
+  CREATE TABLE IF NOT EXISTS conversations (
+    id        TEXT PRIMARY KEY,
+    personId  TEXT NOT NULL,
+    createdAt TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS messages (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversationId TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    sender         TEXT NOT NULL,              -- 'me' or the other person's id
+    text           TEXT NOT NULL,
+    sentAt         TEXT NOT NULL,
+    read           INTEGER NOT NULL DEFAULT 0  -- SQLite has no boolean: 0/1
+  );
 `);
 
 // First start: copy the demo listings from the old JSON file into the table.
@@ -58,4 +74,17 @@ if (count === 0) {
     });
   }
   console.log(`Baza: dodano ${seed.length} ogłoszeń z listings.json`);
+}
+
+// First start: demo conversations from chat.json.
+const { chats } = db.prepare('SELECT COUNT(*) AS chats FROM conversations').get();
+if (chats === 0) {
+  const seed = JSON.parse(readFileSync('server/data/chat.json', 'utf-8'));
+  const addConversation = db.prepare('INSERT INTO conversations (id, personId) VALUES (?, ?)');
+  const addMessage = db.prepare('INSERT INTO messages (conversationId, sender, text, sentAt, read) VALUES (?, ?, ?, ?, ?)');
+  for (const conversation of seed) {
+    addConversation.run(conversation.id, conversation.personId);
+    for (const m of conversation.messages) addMessage.run(conversation.id, m.from, m.text, m.sentAt, m.read ? 1 : 0);
+  }
+  console.log(`Baza: dodano ${seed.length} rozmowy z chat.json`);
 }

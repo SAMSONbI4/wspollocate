@@ -9,6 +9,8 @@ import { button } from './components/ui.js';
 import { site } from './data/site.js';
 import { createPageTransition } from './lib/page-transition.js';
 import { loadListingsFromApi } from './data/listings.js';
+import { loadChatFromApi } from './data/chat.js';
+import { startLive } from './lib/live.js';
 
 const main = document.querySelector('#main');
 let cleanup = () => { };
@@ -56,5 +58,11 @@ try {
   await loadListingsFromApi();
 } catch (error) {
   console.warn('Nie udało się pobrać ogłoszeń z serwera, używam danych demonstracyjnych.', error)
+}
+try {
+  await loadChatFromApi();
+  startLive(); // open the WebSocket only when the backend is there
+} catch (error) {
+  console.warn('Czat działa offline (dane demonstracyjne).', error);
 }
 navigate(true);

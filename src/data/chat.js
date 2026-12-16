@@ -61,3 +61,38 @@ export function markMineAsRead(id) {
     const conversation = conversations.find((item) => item.id === id);
     conversation?.messages.forEach((message) => { if (message.from === ME) message.read = true; });
 }
+
+// ---- Backend (API + WebSocket) ----
+// true after conversations were loaded from the server; false = offline demo mode
+export let chatOnline = false;
+
+// Replace demo conversations with the ones from the database (same array, like listings)
+export async function loadChatFromApi() {
+    const response = await fetch('/api/conversations');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    conversations.splice(0, conversations.length, ...data);
+    chatOnline = true;
+}
+
+// Add a message that came from the server; skip it if we already have it
+// (the sender gets the same message twice: from fetch AND from WebSocket)
+export function receiveMessage(conversationId, message) {
+    const conversation = conversations.find((item) => item.id === conversationId);
+    if (!conversation || conversation.messages.some((item) => item.id === message.id)) return false;
+    conversation.messages.push(message);
+    return true;
+}
+
+export async function sendMessageToApi(id, text) {
+    const response = await fetch(`/api/conversations/${encodeURIComponent(id)}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const message = await response.json();
+    receiveMessage(id, message);
+    drafts.delete(id);
+    return message;
+}

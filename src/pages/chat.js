@@ -1,4 +1,5 @@
-import { listConversations, getConversation, sendMessage, markMineAsRead, getDraft, setDraft, ME, MAX_MESSAGE_LENGTH } from '../data/chat.js';
+import { listConversations, getConversation, sendMessage, markMineAsRead, getDraft, setDraft, ME, MAX_MESSAGE_LENGTH, chatOnline, sendMessageToApi, receiveMessage } from '../data/chat.js';
+import { onLive } from '../lib/live.js';
 import { escapeHTML as e, chatStamp, dayKey, dayLabel, messageTime } from '../lib/format.js';
 
 const capitalize = (text) => text.charAt(0).toLocaleUpperCase('pl') + text.slice(1);
@@ -77,18 +78,45 @@ export function bindChat(root) {
         }, 2000);
     };
     toBottom();
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const message = sendMessage(id, input.value);
-        if (!message) { input.value = ''; setDraft(id, ''); return; }
+
+    // Redraw the open thread and the conversation list from the current data
+    const redraw = () => {
         list.innerHTML = messageItems(getConversation(id).messages, person);
         const opened = root.querySelector('.chat-layout').dataset.view === 'chat';
         root.querySelector('#conversation-list').innerHTML = conversationItems(id, opened ? id : undefined);
-        input.value = '';
         toBottom();
+    };
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const text = input.value;
+        if (!text.trim()) { input.value = ''; setDraft(id, ''); return; }
+
+        if (chatOnline) {
+            // Online: save in the database; the server also pushes it to other tabs
+            try {
+                await sendMessageToApi(id, text);
+            } catch (error) {
+                console.warn('Nie udało się wysłać wiadomości.', error);
+                return; // keep the text in the input so the user can retry
+            }
+        } else {
+            // Offline demo (no backend): old local behaviour
+            if (!sendMessage(id, text)) { input.value = ''; setDraft(id, ''); return; }
+            simulateRead();
+        }
+        redraw();
+        input.value = '';
         input.focus();
-        simulateRead();
     });
     input.addEventListener('input', () => setDraft(id, input.value));
-    return () => { };
+
+    // Live events from the server (WebSocket)
+    const stopLive = onLive((event) => {
+        if (event.type === 'message') receiveMessage(event.conversationId, event.message);
+        if (event.type === 'read') markMineAsRead(event.conversationId);
+        if (root.querySelector('.chat-thread')?.dataset.conversation === id) redraw();
+    });
+
+    return () => { clearTimeout(readTimer); stopLive(); };
 }
